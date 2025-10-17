@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibes Website</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="video-container">
+        <video id="video1" class="video-player active" muted playsinline preload="auto"></video>
+        <video id="video2" class="video-player" muted playsinline preload="auto"></video>
+        <!-- Loader de buffering -->
+        <div id="video-loader" class="video-loader" style="display: none;">
+            <div class="loader-spinner"></div>
+            <div class="loader-text">Cargando buffer...</div>
+        </div>
+    </div>
+    
+    <audio id="audio-player" loop preload="auto"></audio>
+    <audio id="audio-player-2" loop preload="auto"></audio>
+    <audio id="extra-audio-player" loop preload="auto"></audio>
+    
+    <div id="controls">
+        <button id="play-btn">▶ Iniciar</button>
+        <button id="mute-btn" style="display:none;">🔊 Silenciar</button>
+        <div id="info">
+            <span id="current-song">Canción: -</span>
+            <span id="current-video">Vídeo: -</span>
+        </div>
+    </div>
+
+    <!-- Activator invisible: zona sensible en la esquina inferior izquierda -->
+    <div id="left-panel-activator" aria-hidden="true"></div>
+
+    <!-- Contenedor de paneles de audio (Playlist + Audios Extra) -->
+    <div id="audio-panel" role="group" aria-label="Panel de audios">
+
+    <!-- Selector de audios extra (ARRIBA) -->
+    <div id="extra-audio-selector" role="region" aria-label="Selector de audios extra">
+        <div id="extra-audio-selector-header" class="collapsible-header collapsed">
+            <span>🔊</span>
+            <span>Audios Extra</span>
+            <span class="collapse-icon">▼</span>
+        </div>
+        <div id="extra-audio-selector-content" class="selector-content collapsed">
+            <div class="search-box">
+                <input type="text" id="extra-audio-search" placeholder="Buscar audios..." />
+            </div>
+            <div id="extra-audio-list">
+                <!-- Se llenará dinámicamente con JavaScript -->
+            </div>
+            <button id="add-extra-youtube" class="add-youtube-btn" title="Añadir audio desde YouTube">
+                ➕ YouTube
+            </button>
+            <!-- Control de audios extra integrado -->
+            <div id="extra-audio-control" role="region" aria-label="Control de audio extra" class="integrated-control">
+                <div class="control-row">
+                    <span id="extra-audio-current-time">0:00</span>
+                    <input type="range" id="extra-audio-progress" class="progress-slider" min="0" max="100" value="0" step="0.1">
+                    <span id="extra-audio-duration">0:00</span>
+                </div>
+                <div class="control-row">
+                    <div id="extra-audio-volume-icon">🔊</div>
+                    <input type="range" id="extra-audio-volume-slider" class="volume-slider" min="0" max="100" value="100">
+                    <span id="extra-audio-volume-percentage">100%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selector de música (ABAJO, más cerca del activador) -->
+    <div id="music-selector" role="region" aria-label="Selector de música">
+        <div id="music-selector-header" class="collapsible-header collapsed">
+            <span>🎵</span>
+            <span>Playlist</span>
+            <span class="collapse-icon">▼</span>
+        </div>
+        <div id="music-selector-content" class="selector-content collapsed">
+            <div class="search-box">
+                <input type="text" id="music-search" placeholder="Buscar canciones..." />
+            </div>
+            <div id="music-list">
+                <!-- Se llenará dinámicamente con JavaScript -->
+            </div>
+            <button id="add-music-youtube" class="add-youtube-btn" title="Añadir música desde YouTube">
+                ➕ YouTube
+            </button>
+            <!-- Control de música (audio) integrado -->
+            <div id="audio-control" role="region" aria-label="Control de audio" class="integrated-control">
+                <div class="control-row">
+                    <span id="audio-current-time">0:00</span>
+                    <input type="range" id="audio-progress" class="progress-slider" min="0" max="100" value="0" step="0.1">
+                    <span id="audio-duration">0:00</span>
+                </div>
+                <div class="control-row">
+                    <div id="audio-volume-icon">🔊</div>
+                    <input type="range" id="audio-volume-slider" class="volume-slider" min="0" max="100" value="100">
+                    <span id="audio-volume-percentage">100%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div> <!-- /#audio-panel -->
+
+    <!-- Activator invisible: zona sensible en la esquina inferior derecha -->
+    <div id="right-panel-activator" aria-hidden="true"></div>
+
+    <!-- Selector de vídeos -->
+    <div id="video-selector" role="region" aria-label="Selector de vídeos">
+        <div id="video-selector-header" class="collapsible-header collapsed">
+            <span>🎬</span>
+            <span>Videos</span>
+            <button id="toggle-all-videos" title="Seleccionar/Deseleccionar todos">⊡</button>
+            <span class="collapse-icon">▼</span>
+        </div>
+        <div id="video-selector-content" class="selector-content collapsed">
+            <div class="search-box">
+                <input type="text" id="video-search" placeholder="Buscar vídeos..." />
+            </div>
+            <div id="video-list">
+                <!-- Se llenará dinámicamente con JavaScript -->
+            </div>
+            <button id="add-video-youtube" class="add-youtube-btn" title="Añadir vídeo desde YouTube">
+                ➕ YouTube
+            </button>
+            <!-- Control de vídeo integrado -->
+            <div id="video-control" role="region" aria-label="Control de vídeo" class="integrated-control">
+                <div class="current-video-display">
+                    <span id="current-video-name">-</span>
+                </div>
+                <div class="control-row">
+                    <span id="video-current-time">0:00</span>
+                    <input type="range" id="video-progress" class="progress-slider" min="0" max="100" value="0" step="0.1">
+                    <span id="video-duration">0:00</span>
+                </div>
+                <div class="control-row">
+                    <div id="video-volume-icon">🔊</div>
+                    <input type="range" id="video-volume-slider" class="volume-slider" min="0" max="100" value="100">
+                    <span id="video-volume-percentage">100%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activator invisible: zona sensible en la esquina superior derecha -->
+    <div id="settings-activator" aria-hidden="true"></div>
+
+    <!-- Settings button -->
+    <button id="settings-btn" class="settings-button" title="Configuración">⚙️</button>
+
+    <!-- Settings modal -->
+    <div id="settings-modal" class="settings-modal">
+        <div class="settings-content">
+            <div class="settings-header">
+                <h2>⚙️ Configuración</h2>
+                <button class="close-settings" id="close-settings">×</button>
+            </div>
+            <div class="settings-body">
+                <div class="setting-group">
+                    <h3>🎬 Reproducción de Vídeos</h3>
+                    <label class="setting-option">
+                        <input type="radio" name="video-duration" value="full" checked>
+                        <span>Reproducir vídeos completos</span>
+                    </label>
+                    <label class="setting-option">
+                        <input type="radio" name="video-duration" value="fixed">
+                        <span>Reproducir duración fija:</span>
+                    </label>
+                    <div class="setting-input-group">
+                        <input type="number" id="fixed-duration" min="5" max="300" value="30" step="5">
+                        <span>segundos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+Settings
+Añadir canción/vídeo nuevo a la lista cuando se descargan (estar atentos a cambios en las listas de archivos)
+Árbol de carpetas en cancions / vídeos
+Slider derecho no va en la descarga de YouTube
+La transición es feapa
+Que se actualice lo que se muestra en tiempo real según se añaden archivos a las carpetas
+El seleccionado parcial dentro de una carpeta que no se pierda al deseleccionar todo (¿o sí?)
+Si había un vídeo precargado y se ha deseleccionado, pues fuera
+Poder bajar playlists enteras

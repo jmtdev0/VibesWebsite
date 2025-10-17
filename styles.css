@@ -1,0 +1,1448 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #000;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+}
+
+#video-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* Loader de buffering */
+.video-loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 100;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 30px 40px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+}
+
+.loader-spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loader-text {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.video-player {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 2s ease-in-out;
+}
+
+.video-player.active {
+    opacity: 1;
+    z-index: 2;
+}
+
+.video-player.fading {
+    z-index: 3;
+}
+
+#controls {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: none; /* Oculto - reproducción automática */
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 20px 30px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+}
+
+button {
+    padding: 12px 30px;
+    font-size: 16px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 8px;
+    transition: all 0.3s;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #fff;
+    transform: scale(1.05);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+#info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #fff;
+    text-align: center;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+#info span {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 5px 15px;
+    border-radius: 5px;
+}
+
+/* Control de audio (música) integrado */
+#audio-control {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 12px 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 10px;
+}
+
+/* Control de vídeo */
+#video-control {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 12px 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 10px;
+}
+
+/* Nombre del vídeo actual */
+.current-video-display {
+    text-align: center;
+    padding: 8px 10px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 6px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#current-video-name {
+    font-weight: 500;
+    color: #87CEEB;
+}
+
+/* Filas de controles */
+.control-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Barras de progreso */
+.progress-slider {
+    flex: 1;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+}
+
+.progress-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.progress-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: #4a9eff;
+}
+
+.progress-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.progress-slider::-moz-range-thumb:hover {
+    transform: scale(1.2);
+    background: #4a9eff;
+}
+
+/* Barras de volumen */
+.volume-slider {
+    width: 100px;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.volume-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: #4a9eff;
+}
+
+.volume-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.volume-slider::-moz-range-thumb:hover {
+    transform: scale(1.2);
+    background: #4a9eff;
+}
+
+/* Tiempos y porcentajes */
+#audio-current-time,
+#audio-duration,
+#extra-audio-current-time,
+#extra-audio-duration,
+#video-current-time,
+#video-duration {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.8);
+    min-width: 40px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+}
+
+#audio-volume-percentage,
+#extra-audio-volume-percentage,
+#video-volume-percentage {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.8);
+    min-width: 40px;
+    text-align: right;
+}
+
+/* Iconos de volumen */
+#audio-volume-icon,
+#extra-audio-volume-icon,
+#video-volume-icon {
+    font-size: 18px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s ease;
+}
+
+#audio-volume-icon:hover,
+#extra-audio-volume-icon:hover,
+#video-volume-icon:hover {
+    transform: scale(1.1);
+}
+
+/* Zona de activación invisible */
+#volume-control::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    left: -30px;
+    right: -30px;
+    bottom: -30px;
+    pointer-events: none;
+}
+
+/* Activador situado en la esquina inferior izquierda (zona amplia para fácil acceso) */
+#left-panel-activator {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 300px; /* área horizontal sensible ampliada */
+    height: 100%; /* toda la altura izquierda */
+    z-index: 14; /* por debajo del control para que el control reciba los eventos cuando se muestra */
+    background: transparent;
+    pointer-events: auto; /* acepta eventos del ratón */
+}
+
+/* Activador situado en la esquina superior derecha (zona amplia para settings) */
+#settings-activator {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 150px;
+    height: 150px;
+    z-index: 19;
+    background: transparent;
+    pointer-events: auto;
+}
+
+/* Mostrar botón de settings cuando el mouse está en la zona activadora */
+#settings-activator:hover ~ .settings-button {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Selector de música */
+#audio-panel {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 15;
+    width: 320px;
+    display: flex;
+    flex-direction: column-reverse; /* Playlist at bottom, grows upward */
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none; /* Allow clicks through the container */
+}
+
+#music-selector,
+#extra-audio-selector {
+    position: relative;
+    width: 100%;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.85);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    pointer-events: auto; /* Allow clicks on the selectors */
+}
+
+#music-selector.show,
+#extra-audio-selector.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Small nudge to push Extra Audios slightly lower (visual tweak) */
+#extra-audio-selector {
+    margin-top: 6px; /* nudges the top element downward in the stacked layout */
+}
+
+#music-selector-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    font-weight: bold;
+    color: #fff;
+    font-size: 16px;
+    user-select: none;
+}
+
+.search-box {
+    padding: 10px 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    background: rgba(255,255,255,0.02);
+}
+
+.search-box input[type="text"] {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+}
+
+.search-box input[type="text"]::placeholder {
+    color: rgba(255,255,255,0.5);
+}
+
+#music-selector-header span:first-child {
+    font-size: 20px;
+}
+
+ #music-list {
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px;
+    max-height: 350px;
+}
+
+/* Scrollbar personalizado */
+#music-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+#music-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+
+#music-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+}
+
+#music-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* Botones de canciones */
+.music-item {
+    padding: 12px 15px;
+    margin: 5px 0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+}
+
+.music-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateX(5px);
+}
+
+.music-item.active {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    font-weight: bold;
+}
+
+.music-item-icon {
+    font-size: 18px;
+}
+
+.music-item-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Collapsible headers */
+.collapsible-header {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+.collapsible-header .collapse-icon {
+    margin-left: auto;
+    transition: transform 0.3s ease;
+    font-size: 12px;
+}
+
+.collapsible-header.collapsed .collapse-icon {
+    transform: rotate(-90deg);
+}
+
+.selector-content {
+    max-height: 500px;
+    overflow: hidden;
+    transition: max-height 0.3s ease, opacity 0.3s ease;
+    opacity: 1;
+}
+
+.selector-content.collapsed {
+    max-height: 0;
+    opacity: 0;
+}
+
+#extra-audio-selector-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    font-weight: bold;
+    color: #fff;
+    font-size: 16px;
+    user-select: none;
+}
+
+#extra-audio-selector-header span:first-child {
+    font-size: 20px;
+}
+
+/* Stop button for extra audio */
+.stop-audio-btn {
+    background: rgba(255, 59, 48, 0.8);
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    margin-right: 8px;
+}
+
+.stop-audio-btn:hover {
+    background: rgba(255, 59, 48, 1);
+    transform: scale(1.1);
+}
+
+#extra-audio-list {
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px;
+    max-height: 350px;
+}
+
+/* Scrollbar for extra audio list */
+#extra-audio-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+#extra-audio-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+
+#extra-audio-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+}
+
+#extra-audio-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* Control de audios extra integrado */
+#extra-audio-control {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 12px 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 10px;
+}
+
+.music-item-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Activador del panel derecho (vídeos) */
+#right-panel-activator {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 350px; /* área horizontal sensible */
+    height: 100%; /* toda la altura derecha */
+    z-index: 14;
+    background: transparent;
+    pointer-events: auto;
+}
+
+/* Selector de vídeos (panel derecho) */
+#video-selector {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 15;
+    width: 320px;
+    background: rgba(0, 0, 0, 0.85);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#video-selector:hover,
+#video-selector.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* when visible we don't increase z-index to avoid occluding bottom controls */
+
+#video-selector-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    font-weight: bold;
+    color: #fff;
+    font-size: 16px;
+    user-select: none;
+    cursor: pointer;
+}
+
+#video-selector-header span:first-child {
+    font-size: 20px;
+}
+
+#video-selector-header span:nth-child(2) {
+    flex: 1;
+}
+
+#toggle-all-videos {
+    padding: 4px 10px;
+    font-size: 13px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #fff;
+    transition: all 0.3s;
+}
+
+#toggle-all-videos:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+#video-list {
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px;
+    max-height: 350px;
+}
+
+/* Scrollbar para video list */
+#video-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+#video-list::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+
+#video-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+}
+
+#video-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* Items de vídeo con checkbox */
+.video-item {
+    padding: 12px 15px;
+    margin: 5px 0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+}
+
+.video-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateX(-5px);
+}
+
+.video-item.disabled {
+    opacity: 0.4;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.video-item.disabled:hover {
+    transform: none;
+    border-color: transparent;
+}
+
+.video-item-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #4CAF50;
+}
+
+.video-item-info {
+    flex: 1;
+    overflow: hidden;
+}
+
+.video-item-name {
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.video-item-folder {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 3px;
+}
+
+/* Animación de fade para transiciones suaves */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Folder tree styles */
+.folder-tree {
+    list-style: none;
+    padding-left: 8px;
+}
+
+.folder-node, .file-node {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+}
+
+.folder-node:hover, .file-node:hover {
+    background: rgba(255,255,255,0.04);
+}
+
+.folder-toggle {
+    width: 18px;
+    text-align: center;
+    user-select: none;
+}
+
+.folder-select-checkbox {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+}
+
+.folder-children {
+    margin-left: 18px;
+    display: none;
+}
+
+.folder-children.show {
+    display: block;
+}
+
+.folder-icon {
+    font-size: 14px;
+}
+
+.file-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Make file nodes in the music list look like .music-item */
+#music-list .file-node, #music-list .folder-node,
+#extra-audio-list .file-node, #extra-audio-list .folder-node {
+    padding: 12px 15px;
+    margin: 5px 0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#music-list .file-node:hover, #music-list .folder-node:hover,
+#extra-audio-list .file-node:hover, #extra-audio-list .folder-node:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateX(5px);
+}
+
+#music-list .file-node.active,
+#extra-audio-list .file-node.active {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    font-weight: bold;
+}
+
+/* Video list tree nodes */
+#video-list .file-node, #video-list .folder-node {
+    padding: 12px 15px;
+    margin: 5px 0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#video-list .file-node:hover, #video-list .folder-node:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateX(-5px);
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* ============================================
+   BOTONES "AÑADIR DESDE YOUTUBE"
+   ============================================ */
+
+.add-youtube-btn {
+    width: calc(100% - 20px);
+    margin: 10px;
+    padding: 12px;
+    background: linear-gradient(135deg, #ff0000, #cc0000);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);
+}
+
+.add-youtube-btn:hover {
+    background: linear-gradient(135deg, #ff3333, #ff0000);
+    box-shadow: 0 6px 20px rgba(255, 0, 0, 0.5);
+    transform: translateY(-2px);
+}
+
+.add-youtube-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(255, 0, 0, 0.3);
+}
+
+/* ============================================
+   MODAL YOUTUBE
+   ============================================ */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease;
+}
+
+.modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: linear-gradient(145deg, #1a1a1a, #2d2d2d);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 700px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-header h2 {
+    color: #fff;
+    font-size: 22px;
+    margin: 0;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 32px;
+    cursor: pointer;
+    line-height: 1;
+    transition: all 0.2s;
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.close-modal:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: rotate(90deg);
+}
+
+.modal-body {
+    padding: 25px;
+}
+
+/* Input URL */
+.input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+.input-group label {
+    color: #fff;
+    font-weight: bold;
+    min-width: 120px;
+}
+
+.input-group input[type="text"] {
+    flex: 1;
+    padding: 10px 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.input-group input[type="text"]:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #ff0000;
+    box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+}
+
+.input-group button {
+    padding: 10px 20px;
+    background: #ff0000;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.input-group button:hover {
+    background: #cc0000;
+    transform: scale(1.05);
+}
+
+/* Video Preview */
+#video-preview {
+    animation: fadeIn 0.4s ease;
+}
+
+#youtube-iframe {
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.video-info {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+}
+
+.video-info h3 {
+    color: #fff;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.video-info p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+}
+
+/* Timeline Section */
+.timeline-section {
+    margin-bottom: 25px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+}
+
+.timeline-section h4 {
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.time-inputs {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.time-input-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.time-input-group label {
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.time-input-group input {
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 16px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+}
+
+.time-input-group input:focus {
+    outline: none;
+    border-color: #ff0000;
+    box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+}
+
+.time-hint {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 12px;
+}
+
+/* Timeline Visual */
+.timeline-visual {
+    margin-top: 15px;
+}
+
+.timeline-track {
+    position: relative;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    margin-bottom: 10px;
+}
+
+.timeline-selected-range {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(255, 0, 0, 0.5), rgba(255, 100, 100, 0.5));
+    border-radius: 20px;
+    pointer-events: none;
+    transition: all 0.2s;
+}
+
+.timeline-slider {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.timeline-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 40px;
+    background: #ff0000;
+    border-radius: 10px;
+    cursor: grab;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.timeline-slider::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.1);
+}
+
+.timeline-slider::-moz-range-thumb {
+    width: 20px;
+    height: 40px;
+    background: #ff0000;
+    border-radius: 10px;
+    cursor: grab;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.timeline-slider::-moz-range-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.1);
+}
+
+.timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+}
+
+/* Download Buttons */
+.download-buttons {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.btn-primary, .btn-secondary {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #00ff88, #00cc66);
+    color: #000;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #00ff88, #00ee77);
+    box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #ff9500, #ff6600);
+    color: #fff;
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #ffaa00, #ff9500);
+    box-shadow: 0 6px 20px rgba(255, 149, 0, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Progress Bar */
+.progress-container {
+    animation: fadeIn 0.3s ease;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 30px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff0000, #ff6666);
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 15px;
+}
+
+.progress-text {
+    color: #fff;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* Scrollbar para modal */
+.modal-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Settings button */
+.settings-button {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 20;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    pointer-events: auto;
+}
+
+.settings-button:hover {
+    opacity: 1;
+    transform: translateY(0) rotate(90deg);
+    background: rgba(0, 0, 0, 0.95);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Settings modal */
+.settings-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease;
+}
+
+.settings-modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.settings-content {
+    background: rgba(26, 26, 26, 0.95);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    animation: slideIn 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-header h2 {
+    color: #fff;
+    font-size: 22px;
+    margin: 0;
+}
+
+.close-settings {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 32px;
+    cursor: pointer;
+    line-height: 1;
+    transition: all 0.2s;
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.close-settings:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: rotate(90deg);
+}
+
+.settings-body {
+    padding: 25px;
+}
+
+.setting-group {
+    margin-bottom: 25px;
+}
+
+.setting-group h3 {
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.setting-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    margin: 8px 0;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: #fff;
+}
+
+.setting-option:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.setting-option input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #ff0000;
+}
+
+.setting-input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px 12px 45px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.setting-input-group input[type="number"] {
+    width: 80px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-size: 16px;
+    text-align: center;
+}
+
+.setting-input-group input[type="number"]:focus {
+    outline: none;
+    border-color: #ff0000;
+    box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+}
+
